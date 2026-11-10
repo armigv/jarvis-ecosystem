@@ -1,0 +1,28 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  scrape_timeout:      10s
+
+scrape_configs:
+
+  - job_name: 'jarvis-docker-infra-finops'
+    static_configs:
+      - targets:
+          - 'jarvis-cadvisor:8080'
+
+  - job_name: 'jarvis-backend-springboot'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets:
+          - 'capa4-springboot:8080'
+
+  - job_name: 'jarvis-n8n-logistica'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+          - 'capa3-n8n:5678'
+
+  - job_name: 'prometheus-self-audit'
+    static_configs:
+      - targets:
+          - 'localhost:9090'

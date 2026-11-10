@@ -1,0 +1,48 @@
+docker --version
+docker version
+docker run -d --name n8n   -p 5678:5678   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8ndocker run -d --name n8n   -p 5678:5678   -v ~/.n8n:/home/node/.n8n \
+docker run -d --name n8n   -p 5678:5678   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8n
+mkdir -p ~/.docker && echo '{"credsStore":""}' > ~/.docker/config.json
+docker run -d --name n8n   -p 5678:5678   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8n
+docke[C; ; ; docker ps; ; ; ; 
+hostname -I
+docker ps -a
+docker logs n8n
+docker stop n8n && docker rm n8n
+sudo chown -R 1000:1000 ~/.n8n
+docker run -d --name n8n   -p 5678:5678   --user 1000:1000   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8n
+docker logs n8n
+codekingfish@DESKTOP-TV8QBF3:~$ docker logs n8n
+Initializing n8n process
+n8n ready on ::, port 5678
+Migrations in progress, please do NOT stop the process.
+codekingfish@DESKTOP-TV8QBF3:~$ docker logs n8n
+Initializing n8n process
+n8n ready on ::, port 5678
+Migrations in progress, please do NOT stop the process.
+docker ps -a
+docker start n8n
+docker ps -a
+docker logs -f n8n
+docker start n8n
+npx n8n
+# 1. Limpiar y preparar paquetes base
+sudo apt update && sudo apt install -y curl ca-certificates gnupg
+# 1. Limpiar y preparar paquetes base
+sudo apt update && sudo apt install -y curl ca-certificates gnupg
+sudo apt update
+sudo rm /etc/apt/sources.list.d/docker.list
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker $USER
+mkdir -p ~/jarvis-ecosystem/{.github/workflows,backend-computacional,file-watcher-go,infraestructura,telemetria}
+cd ~/jarvis-ecosystem
+nano ~/jarvis-ecosystem/.env
+sudo service docker start
+docker --version
+docker start n8n
+docker start jarvis-n8n
+docker start jarvis-ecosystem
+docker run -d --name n8n   -p 5678:5678   --user 1000:1000   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8n
+mkdir -p ~/.docker && echo '{"credsStore": ""}' > ~/.docker/config.json
+docker run -d --name n8n   -p 5678:5678   --user 1000:1000   -v ~/.n8n:/home/node/.n8n   docker.n8n.io/n8nio/n8n

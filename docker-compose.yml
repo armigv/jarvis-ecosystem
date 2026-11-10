@@ -1,0 +1,118 @@
+networks:
+  jarvis-network:
+    driver: bridge
+
+services:
+  # CAPA 2: Persistencia Semántica y Relacional (ADR-007)
+  capa2-postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jarvis-postgres
+    networks:
+      - jarvis-network
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: jarvis_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "jarvis_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 250M
+
+  # CAPA 3: Orquestación Ligera (ADR-001)
+  capa3-n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: jarvis-n8n
+    networks:
+      - jarvis-network
+    depends_on:
+      capa2-postgres:
+        condition: service_healthy
+    environment:
+      - DB_TYPE=postgres
+      - DB_POSTGRESDB_HOST=capa2-postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=jarvis_db
+      - DB_POSTGRESDB_USER=${POSTGRES_USER}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_METRICS_ENABLED=true
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=24
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+
+  # CAPA 4: Control Computacional Asíncrono (ADR-001 / ADR-009)
+  capa4-springboot:
+    image: eclipse-temurin:17-jdk-alpine
+    container_name: jarvis-backend
+    networks:
+      - jarvis-network
+    ports:
+      - "8080:8080"
+    depends_on:
+      capa2-postgres:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://capa2-postgres:5432/jarvis_db
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=40.0 -XX:+UseSerialGC
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 700M
+
+  # CAPA DE OBSERVABILIDAD: Auditoría ROI FinOps (cgroups v2)
+  jarvis-cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: jarvis-cadvisor
+    networks:
+      - jarvis-network
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+
+  telemetria-prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: jarvis-prometheus
+    networks:
+      - jarvis-network
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./telemetria/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=2d'
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 100M
+
+volumes:
+  postgres_data:

@@ -1,0 +1,35 @@
+# ==============================================================================
+# 🌌 JARVIS-COSMIC-BRAIN - PROMETHEUS METRICS SCRAPING CONFIG (v2026.11)
+# Implements: Sección 4 del README.md (ROI FinOps y Monitoreo de cgroups v2)
+# ==============================================================================
+
+global:
+  scrape_interval:     15s # Frecuencia de raspado óptima para capturar picos de RAM sin saturar CPU
+  evaluation_interval: 15s # Evaluación de reglas de alerta internas
+  scrape_timeout:      10s # Tiempo de espera máximo para evitar hilos zombis
+
+scrape_configs:
+
+  # 1. Monitoreo de cgroups v2 (Métricas de RAM de Docker, cAdvisor)
+  # ¡CRÍTICO! Este job te permitirá ejecutar la consulta: container_memory_working_set_bytes
+  - job_name: 'jarvis-docker-infra-finops'
+    static_configs:
+      - targets: ['jarvis-cadvisor:8080']
+
+  # 2. Monitoreo de la lógica y memoria Heap del Backend Spring Boot (Capa 4)
+  - job_name: 'jarvis-backend-springboot'
+    metrics_path: '/actuator/prometheus' 
+    static_configs:
+      - targets: ['capa4-springboot:8080']
+
+  # 3. Monitoreo de la automatización y flujos lógicos de n8n (Capa 3)
+  - job_name: 'jarvis-n8n-logistica'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['capa3-n8n:5678']
+
+  # 4. Automonitoreo de la persistencia de series temporales de telemetría
+  - job_name: 'prometheus-self-audit'
+    static_configs:
+      - targets: ['localhost:9090']
+
